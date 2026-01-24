@@ -4,124 +4,188 @@ WD-201
 
 <?php
 date_default_timezone_set("Asia/Manila");
-$date = date("F d, Y");
-$time = date("h:i A");
+
+$now = new DateTime("now", new DateTimeZone("Asia/Manila"));
+
+$domesticFlights = [
+    [
+        "flightNo" => "PR 101",
+        "airline" => "Philippine Airlines",
+        "from" => "Manila",
+        "to" => "Cebu",
+        "tz" => "Asia/Manila",
+        "dep" => "2026-01-25 08:00",
+        "duration" => 90,
+        "img" => "img/cebu.png"
+    ],
+    [
+        "flightNo" => "5J 210",
+        "airline" => "Cebu Pacific",
+        "from" => "Cebu",
+        "to" => "Davao",
+        "tz" => "Asia/Manila",
+        "dep" => "2026-01-25 10:00",
+        "duration" => 105,
+        "img" => "img/davao.png"
+    ],
+    [
+        "flightNo" => "PR 334",
+        "airline" => "Philippine Airlines",
+        "from" => "Manila",
+        "to" => "Iloilo",
+        "tz" => "Asia/Manila",
+        "dep" => "2026-01-25 12:30",
+        "duration" => 75,
+        "img" => "img/iloilo.png"
+    ],
+    [
+        "flightNo" => "5J 455",
+        "airline" => "Cebu Pacific",
+        "from" => "Clark",
+        "to" => "Bacolod",
+        "tz" => "Asia/Manila",
+        "dep" => "2026-01-25 15:00",
+        "duration" => 75,
+        "img" => "img/bacolod.png"
+    ],
+    [
+        "flightNo" => "PR 512",
+        "airline" => "Philippine Airlines",
+        "from" => "Davao",
+        "to" => "Manila",
+        "tz" => "Asia/Manila",
+        "dep" => "2026-01-25 18:00",
+        "duration" => 90,
+        "img" => "img/manila.png"
+    ]
+];
+
+$internationalFlights = [
+    [
+        "flightNo" => "PR 427",
+        "airline" => "Philippine Airlines",
+        "from" => "Manila",
+        "to" => "Tokyo",
+        "originTZ" => "Asia/Manila",
+        "destTZ" => "Asia/Tokyo",
+        "dep" => "2026-01-25 06:00",
+        "duration" => 270,
+        "img" => "img/tokyo.png"
+    ],
+    [
+        "flightNo" => "5J 602",
+        "airline" => "Cebu Pacific",
+        "from" => "Manila",
+        "to" => "Seoul",
+        "originTZ" => "Asia/Manila",
+        "destTZ" => "Asia/Seoul",
+        "dep" => "2026-01-25 08:15",
+        "duration" => 285,
+        "img" => "img/seoul.png"
+    ],
+    [
+        "flightNo" => "PR 508",
+        "airline" => "Philippine Airlines",
+        "from" => "Manila",
+        "to" => "Singapore",
+        "originTZ" => "Asia/Manila",
+        "destTZ" => "Asia/Singapore",
+        "dep" => "2026-01-25 14:00",
+        "duration" => 240,
+        "img" => "img/singapore.png"
+    ],
+    [
+        "flightNo" => "EK 337",
+        "airline" => "Emirates",
+        "from" => "Manila",
+        "to" => "Dubai",
+        "originTZ" => "Asia/Manila",
+        "destTZ" => "Asia/Dubai",
+        "dep" => "2026-01-25 17:30",
+        "duration" => 510,
+        "img" => "img/dubai.png"
+    ],
+    [
+        "flightNo" => "QF 20",
+        "airline" => "Qantas",
+        "from" => "Manila",
+        "to" => "Sydney",
+        "originTZ" => "Asia/Manila",
+        "destTZ" => "Australia/Sydney",
+        "dep" => "2026-01-25 21:00",
+        "duration" => 480,
+        "img" => "img/sydney.png"
+    ]
+];
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <title>Madla Airlines</title>
     <link rel="stylesheet" href="styles.css">
-    <title>Madla Airline's</title>
 </head>
 <body>
-<div class="container">
 
+<div class="container">
     <div class="header">
-        <h1>Madla Airlines</h1>
-        <p>Flight Schedule's</p>
         <div>
-            <?php echo $date . " | " . $time; ?>
+            <h1>Madla Airlines</h1>
+            <p>Flight Schedules</p>
+        </div>
+        <div>
+            <?php echo $now->format("F d, Y | h:i A"); ?>
         </div>
     </div>
-
-    <!-- DOMESTIC FLIGHTS -->
 
     <div class="section-title">Domestic Flights</div>
     <div class="grid">
-
-        <div class="card">
-            <img src="img/cebu.png" alt="Manila to Cebu">
-            <h3>Manila → Cebu</h3>
-            <p>08:00 AM – 09:30 AM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/davao.png" alt="Cebu to Davao">
-            <h3>Cebu → Davao</h3>
-            <p>10:00 AM – 11:45 AM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/iloilo.png" alt="Manila to Iloilo">
-            <h3>Manila → Iloilo</h3>
-            <p>12:30 PM – 01:45 PM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/bacolod.png" alt="Clark to Bacolod">
-            <h3>Clark → Bacolod</h3>
-            <p>03:00 PM – 04:15 PM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/manila.png" alt="Davao to Manila">
-            <h3>Davao → Manila</h3>
-            <p>06:00 PM – 07:30 PM</p>
-        </div>
-
+        <?php foreach ($domesticFlights as $flight): ?>
+            <?php
+            $dep = new DateTime($flight["dep"], new DateTimeZone($flight["tz"]));
+            $arr = clone $dep;
+            $arr->add(new DateInterval("PT{$flight['duration']}M"));
+            $dur = $dep->diff($arr);
+            ?>
+            <div class="card">
+                <img src="<?php echo $flight['img']; ?>">
+                <h3><?php echo $flight['from']; ?> → <?php echo $flight['to']; ?></h3>
+                <p><?php echo $flight['flightNo']; ?> | <?php echo $flight['airline']; ?></p>
+                <p><?php echo $dep->format("h:i A"); ?> – <?php echo $arr->format("h:i A"); ?></p>
+                <p><?php echo $dur->h; ?>h <?php echo $dur->i; ?>m | <?php echo $flight['tz']; ?></p>
+            </div>
+        <?php endforeach; ?>
     </div>
-
-    <!-- INTERNATIONAL FLIGHTS -->
 
     <div class="section-title">International Flights</div>
     <div class="grid">
-
-        <div class="card">
-            <img src="img/tokyo.png" alt="Manila to Tokyo">
-            <h3>Manila → Tokyo</h3>
-            <p>06:00 AM – 11:30 AM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/seoul.png" alt="Manila to Seoul">
-            <h3>Manila → Seoul</h3>
-            <p>08:15 AM – 01:00 PM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/singapore.png" alt="Manila to Singapore">
-            <h3>Manila → Singapore</h3>
-            <p>02:00 PM – 06:00 PM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/dubai.png" alt="Manila to Dubai">
-            <h3>Manila → Dubai</h3>
-            <p>05:30 PM – 11:45 PM</p>
-        </div>
-
-        <div class="card">
-            <img src="img/sydney.png" alt="Manila to Sydney">
-            <h3>Manila → Sydney</h3>
-            <p>09:00 PM – 07:00 AM</p>
-        </div>
-
+        <?php foreach ($internationalFlights as $flight): ?>
+            <?php
+            $dep = new DateTime($flight["dep"], new DateTimeZone($flight["originTZ"]));
+            $arr = clone $dep;
+            $arr->add(new DateInterval("PT{$flight['duration']}M"));
+            $arr->setTimezone(new DateTimeZone($flight["destTZ"]));
+            $dur = $dep->diff($arr);
+            ?>
+            <div class="card">
+                <img src="<?php echo $flight['img']; ?>">
+                <h3><?php echo $flight['from']; ?> → <?php echo $flight['to']; ?></h3>
+                <p><?php echo $flight['flightNo']; ?> | <?php echo $flight['airline']; ?></p>
+                <p><?php echo $dep->format("h:i A"); ?> – <?php echo $arr->format("h:i A"); ?></p>
+                <p><?php echo $dur->h; ?>h <?php echo $dur->i; ?>m</p>
+                <p><?php echo $flight['originTZ']; ?> → <?php echo $flight['destTZ']; ?></p>
+            </div>
+        <?php endforeach; ?>
     </div>
 
-    <!-- BOTTOM BOXES -->
-
+    <div class="section-title">Other Time Zones</div>
     <div class="bottom-grid">
-        <div class="footer-card">
-            <h3>Arrivals</h3>
-            <p>Live arrival updates</p>
-        </div>
-
-        <div class="footer-card">
-            <h3>Departures</h3>
-            <p>Real-time departure info</p>
-        </div>
-
-        <div class="footer-card">
-            <h3>Other Time Zones</h3>
-            <p>International flight tracking</p>
-        </div>
+        <div class="footer-card"><?php echo (new DateTime("now", new DateTimeZone("Asia/Tokyo")))->format("h:i A"); ?><br>Asia/Tokyo</div>
+        <div class="footer-card"><?php echo (new DateTime("now", new DateTimeZone("Asia/Singapore")))->format("h:i A"); ?><br>Asia/Singapore</div>
+        <div class="footer-card"><?php echo (new DateTime("now", new DateTimeZone("Australia/Sydney")))->format("h:i A"); ?><br>Australia/Sydney</div>
     </div>
-
 </div>
-
-        <!-- FOOTER -->
 
 <footer class="site-footer">
     © <?php echo date("Y"); ?> Madla – All Rights Reserved
@@ -129,3 +193,5 @@ $time = date("h:i A");
 
 </body>
 </html>
+
+
